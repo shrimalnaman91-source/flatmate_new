@@ -20,9 +20,11 @@ export default function FilterBar({
 
   const hasBudget = filters.budgetMin != null || filters.budgetMax != null;
   const hasType = filters.bhks.length > 0 || filters.lookingFor;
-  const hasMore = filters.gender || filters.amenities.length > 0
-    || filters.vegOnly || filters.noAlcohol || filters.noSmoking
-    || filters.includeNoPhotos;
+  const hasMore = filters.gender
+    || filters.furnishing.length > 0
+    || filters.minBathrooms != null
+    || filters.minBalconies != null
+    || filters.tenantTypes.length > 0;
 
   const budgetLabel = hasBudget
     ? `₹${formatK(filters.budgetMin ?? 0)} - ${filters.budgetMax ? '₹' + formatK(filters.budgetMax) : 'Any'}`
@@ -56,74 +58,77 @@ export default function FilterBar({
       </div>
 
       <div className="filterbar-bottom">
-        {/* Budget */}
-        <div style={{ position: 'relative' }}>
-          <button
-            className={`filter-pill ${open === 'budget' ? 'active' : hasBudget ? 'has-value' : ''}`}
-            onClick={() => setOpen(open === 'budget' ? null : 'budget')}
-          >
-            {budgetLabel} <span className="caret">▼</span>
-          </button>
-          {open === 'budget' && (
-            <FilterDropdown onClose={() => setOpen(null)}>
-              <BudgetPicker filters={filters} setFilters={setFilters} onDone={() => setOpen(null)} />
-            </FilterDropdown>
+        <div className="filter-scroll">
+          {/* Budget */}
+          <div style={{ position: 'relative' }}>
+            <button
+              className={`filter-pill ${open === 'budget' ? 'active' : hasBudget ? 'has-value' : ''}`}
+              onClick={() => setOpen(open === 'budget' ? null : 'budget')}
+            >
+              {budgetLabel} <span className="caret">▼</span>
+            </button>
+            {open === 'budget' && (
+              <FilterDropdown onClose={() => setOpen(null)}>
+                <BudgetPicker filters={filters} setFilters={setFilters} onDone={() => setOpen(null)} />
+              </FilterDropdown>
+            )}
+          </div>
+
+          {/* Flat Type */}
+          <div style={{ position: 'relative' }}>
+            <button
+              className={`filter-pill ${open === 'type' ? 'active' : hasType ? 'has-value' : ''}`}
+              onClick={() => setOpen(open === 'type' ? null : 'type')}
+            >
+              {typeLabel} <span className="caret">▼</span>
+            </button>
+            {open === 'type' && (
+              <FilterDropdown onClose={() => setOpen(null)}>
+                <TypePicker filters={filters} setFilters={setFilters} />
+              </FilterDropdown>
+            )}
+          </div>
+
+          {/* More Filters */}
+          <div style={{ position: 'relative' }}>
+            <button
+              className={`filter-pill ${open === 'more' ? 'active' : hasMore ? 'has-value' : ''}`}
+              onClick={() => setOpen(open === 'more' ? null : 'more')}
+            >
+              More Filters
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+              </svg>
+            </button>
+            {open === 'more' && (
+              <FilterDropdown onClose={() => setOpen(null)}>
+                <MoreFilters filters={filters} setFilters={setFilters} />
+              </FilterDropdown>
+            )}
+          </div>
+
+          {hasAny && (
+            <button
+              className="clear-filters-btn"
+              title="Clear all filters"
+              onClick={() => setFilters((f) => ({
+                ...f,
+                budgetMin: null, budgetMax: null,
+                bhks: [], lookingFor: null,
+                gender: null,
+                furnishing: [],
+                minBathrooms: null, minBalconies: null,
+                tenantTypes: [],
+              }))}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
           )}
         </div>
 
-        {/* Flat Type */}
-        <div style={{ position: 'relative' }}>
-          <button
-            className={`filter-pill ${open === 'type' ? 'active' : hasType ? 'has-value' : ''}`}
-            onClick={() => setOpen(open === 'type' ? null : 'type')}
-          >
-            {typeLabel} <span className="caret">▼</span>
-          </button>
-          {open === 'type' && (
-            <FilterDropdown onClose={() => setOpen(null)}>
-              <TypePicker filters={filters} setFilters={setFilters} />
-            </FilterDropdown>
-          )}
-        </div>
-
-        {/* More Filters */}
-        <div style={{ position: 'relative' }}>
-          <button
-            className={`filter-pill ${open === 'more' ? 'active' : hasMore ? 'has-value' : ''}`}
-            onClick={() => setOpen(open === 'more' ? null : 'more')}
-          >
-            More Filters
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
-            </svg>
-          </button>
-          {open === 'more' && (
-            <FilterDropdown onClose={() => setOpen(null)}>
-              <MoreFilters filters={filters} setFilters={setFilters} />
-            </FilterDropdown>
-          )}
-        </div>
-
-        {hasAny && (
-          <button
-            className="clear-filters-btn"
-            title="Clear all filters"
-            onClick={() => setFilters((f) => ({
-              ...f,
-              budgetMin: null, budgetMax: null,
-              bhks: [], lookingFor: null,
-              gender: null, amenities: [],
-              vegOnly: false, noAlcohol: false, noSmoking: false,
-              includeNoPhotos: false,
-            }))}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
-          </button>
-        )}
-
-        {/* View toggle - right aligned */}
+        {/* View toggle - fixed on the right */}
         <div className="view-toggle">
           <button className={view === 'list' ? 'active' : ''} onClick={() => onViewChange('list')}>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -224,12 +229,18 @@ function TypePicker({ filters, setFilters }) {
 }
 
 function MoreFilters({ filters, setFilters }) {
-  const toggleAmenity = (a) => setFilters((f) => ({
-    ...f, amenities: f.amenities.includes(a) ? f.amenities.filter((x) => x !== a) : [...f.amenities, a],
+  const toggleFurnishing = (val) => setFilters((f) => ({
+    ...f,
+    furnishing: f.furnishing.includes(val) ? f.furnishing.filter((x) => x !== val) : [...f.furnishing, val],
+  }));
+
+  const toggleTenant = (val) => setFilters((f) => ({
+    ...f,
+    tenantTypes: f.tenantTypes.includes(val) ? f.tenantTypes.filter((x) => x !== val) : [...f.tenantTypes, val],
   }));
 
   return (
-    <div style={{ minWidth: 360 }}>
+    <div style={{ minWidth: 380 }}>
       <div className="filters-grid">
         <div className="label">Gender</div>
         <div className="value-row">
@@ -245,43 +256,60 @@ function MoreFilters({ filters, setFilters }) {
           ))}
         </div>
 
-        <div className="label">Amenities</div>
+        <div className="label">Furnishing</div>
         <div className="value-row">
           {[
-            { key: 'FURNISHED', label: '🛏️ Furnished' },
-            { key: 'BATHROOM', label: '🚿 Attached bath' },
-          ].map((a) => (
-            <button key={a.key}
-              className={`pill-check ${filters.amenities.includes(a.key) ? 'active' : ''}`}
-              onClick={() => toggleAmenity(a.key)}
+            { key: 'FF', label: '🛋️ Fully' },
+            { key: 'SF', label: '🪑 Semi' },
+            { key: 'UF', label: '📦 Unfurnished' },
+          ].map((fu) => (
+            <button key={fu.key}
+              className={`pill-check ${filters.furnishing.includes(fu.key) ? 'active' : ''}`}
+              onClick={() => toggleFurnishing(fu.key)}
             >
-              <span className="check-icon">{filters.amenities.includes(a.key) ? '✓' : ''}</span>{a.label}
+              <span className="check-icon">{filters.furnishing.includes(fu.key) ? '✓' : ''}</span>{fu.label}
             </button>
           ))}
         </div>
 
-        <div className="label">Lifestyle</div>
-        <div className="value-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4, width: '100%' }}>
-          <div className="toggle-row">
-            <span className="toggle-label-text">🥦 Veg only</span>
-            <button className={`toggle ${filters.vegOnly ? 'on' : ''}`} onClick={() => setFilters((f) => ({ ...f, vegOnly: !f.vegOnly }))} />
-          </div>
-          <div className="toggle-row">
-            <span className="toggle-label-text">🍺 No alcohol</span>
-            <button className={`toggle ${filters.noAlcohol ? 'on' : ''}`} onClick={() => setFilters((f) => ({ ...f, noAlcohol: !f.noAlcohol }))} />
-          </div>
-          <div className="toggle-row">
-            <span className="toggle-label-text">🚭 No smoking</span>
-            <button className={`toggle ${filters.noSmoking ? 'on' : ''}`} onClick={() => setFilters((f) => ({ ...f, noSmoking: !f.noSmoking }))} />
-          </div>
+        <div className="label">Bathrooms</div>
+        <div className="value-row">
+          {[1, 2, 3].map((n) => (
+            <button key={n}
+              className={`pill-check ${filters.minBathrooms === n ? 'active' : ''}`}
+              onClick={() => setFilters((f) => ({ ...f, minBathrooms: f.minBathrooms === n ? null : n }))}
+            >
+              <span className="check-icon">{filters.minBathrooms === n ? '✓' : ''}</span>{n}+
+            </button>
+          ))}
         </div>
 
-        <div className="label">Others</div>
-        <div className="value-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 4, width: '100%' }}>
-          <div className="toggle-row">
-            <span className="toggle-label-text">📷 Include listings without photos</span>
-            <button className={`toggle ${filters.includeNoPhotos ? 'on' : ''}`} onClick={() => setFilters((f) => ({ ...f, includeNoPhotos: !f.includeNoPhotos }))} />
-          </div>
+        <div className="label">Balconies</div>
+        <div className="value-row">
+          {[1, 2, 3].map((n) => (
+            <button key={n}
+              className={`pill-check ${filters.minBalconies === n ? 'active' : ''}`}
+              onClick={() => setFilters((f) => ({ ...f, minBalconies: f.minBalconies === n ? null : n }))}
+            >
+              <span className="check-icon">{filters.minBalconies === n ? '✓' : ''}</span>{n}+
+            </button>
+          ))}
+        </div>
+
+        <div className="label">Tenant type</div>
+        <div className="value-row">
+          {[
+            { key: 'BACHELOR', label: 'Bachelors' },
+            { key: 'FAMILY', label: 'Family' },
+            { key: 'COMPANY', label: 'Company' },
+          ].map((t) => (
+            <button key={t.key}
+              className={`pill-check ${filters.tenantTypes.includes(t.key) ? 'active' : ''}`}
+              onClick={() => toggleTenant(t.key)}
+            >
+              <span className="check-icon">{filters.tenantTypes.includes(t.key) ? '✓' : ''}</span>{t.label}
+            </button>
+          ))}
         </div>
       </div>
     </div>

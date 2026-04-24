@@ -16,6 +16,7 @@ export default function PropertyCard({ listing, onClick }) {
   if (p.furnishing) tags.push({ icon: '🛋️', text: FURNISHING_LABEL[p.furnishing] || p.furnishing });
   if (p.size) tags.push({ icon: '📐', text: `${p.size} sqft` });
   if (p.bathroom > 0) tags.push({ icon: '🚿', text: `${p.bathroom} Bath` });
+  if (p.balcony > 0) tags.push({ icon: '🌿', text: `${p.balcony} Balcony` });
   const visible = tags.slice(0, 2);
   const more = tags.length - visible.length;
 

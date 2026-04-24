@@ -9,9 +9,10 @@ const DEFAULT_FILTERS = {
   bhks: [],
   lookingFor: null,
   gender: null,
-  amenities: [], // 'FURNISHED' | 'BATHROOM'
-  vegOnly: false, noAlcohol: false, noSmoking: false,
-  includeNoPhotos: false,
+  furnishing: [],     // ['FF', 'SF', 'UF']
+  minBathrooms: null, // 1 | 2 | 3
+  minBalconies: null, // 1 | 2 | 3
+  tenantTypes: [],    // 'BACHELOR' | 'FAMILY' | 'COMPANY'
 };
 
 // Breakpoint hook - drives the list/map toggle on mobile
@@ -31,7 +32,6 @@ export default function App() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const [searchQuery, setSearchQuery] = useState('');
   const [view, setView] = useState('list'); // 'list' | 'map' (only meaningful on mobile)
-  const [flyTarget, setFlyTarget] = useState(null);
   const isMobile = useIsMobile();
 
   const filtered = useMemo(() => {
@@ -56,12 +56,26 @@ export default function App() {
         if (t && (t === 'MALE' || t === 'FEMALE') && t !== filters.gender) return false;
       }
 
-      // Amenities
-      if (filters.amenities.includes('FURNISHED')) {
-        if (l.furnishing !== 'FF' && l.furnishing !== 'SF') return false;
+      // Tenant type (multi-select; a listing with tenant=BACHELOR passes the BACHELOR filter)
+      if (filters.tenantTypes.length > 0) {
+        if (!l.tenant || !filters.tenantTypes.includes(l.tenant)) return false;
       }
-      if (filters.amenities.includes('BATHROOM')) {
-        if (!l.bathroom || l.bathroom < 1) return false;
+
+      // Furnishing (multi-select; OR)
+      if (filters.furnishing.length > 0) {
+        if (!l.furnishing || !filters.furnishing.includes(l.furnishing)) return false;
+      }
+
+      // Bathrooms: only filter listings that have a bathroom count. Listings
+      // with no bathroom data are kept (treating unknown as non-blocking) so
+      // we don't hide the ~90% of the dataset that doesn't populate this field.
+      if (filters.minBathrooms != null) {
+        if (l.bathroom != null && l.bathroom < filters.minBathrooms) return false;
+      }
+
+      // Balconies: same treatment - only filter when data is present.
+      if (filters.minBalconies != null) {
+        if (l.balcony != null && l.balcony < filters.minBalconies) return false;
       }
 
       // Locality search - substring match on locality or society
@@ -80,10 +94,9 @@ export default function App() {
   const fitKey = useMemo(() => `${searchQuery}|${filters.bhks.join(',')}`, [searchQuery, filters.bhks]);
 
   const handleCardClick = (listing) => {
-    if (isMobile) {
-      setView('map');
+    if (listing.url) {
+      window.open(listing.url, '_blank', 'noopener,noreferrer');
     }
-    setFlyTarget({ ...listing, _ts: Date.now() });
   };
 
   // Desktop: show both columns. Mobile: show one based on view.
@@ -123,7 +136,7 @@ export default function App() {
         </div>
 
         <div className="map-col">
-          <MapView listings={filtered} flyTarget={flyTarget} fitKey={fitKey} />
+          <MapView listings={filtered} fitKey={fitKey} visibleKey={view} />
         </div>
       </div>
     </div>

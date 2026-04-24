@@ -7,7 +7,6 @@ import { fmtRent } from '../utils/format';
 import PropertyCard from './PropertyCard';
 
 const BANGALORE_CENTER = [12.9716, 77.5946];
-const markerRegistry = new Map();
 
 const priceIconCache = new Map();
 function priceIcon(rent) {
@@ -35,27 +34,12 @@ function clusterIcon(cluster) {
   });
 }
 
-function FlyTo({ target }) {
-  const map = useMap();
-  useEffect(() => {
-    if (!target) return;
-    map.flyTo([target.lat, target.lng], Math.max(map.getZoom(), 15), { duration: 0.7 });
-    const t = setTimeout(() => {
-      const m = markerRegistry.get(target.id);
-      if (m?.openPopup) m.openPopup();
-    }, 750);
-    return () => clearTimeout(t);
-  }, [target, map]);
-  return null;
-}
-
-// Auto-fit map to result bounds when the result set changes substantially (eg filters)
+// Auto-fit map bounds when the filter set changes meaningfully
 function FitBounds({ listings, triggerKey }) {
   const map = useMap();
   useEffect(() => {
     if (!listings.length) return;
     if (listings.length > 500) {
-      // Too many - just stay at Bangalore overview
       map.setView(BANGALORE_CENTER, 11);
       return;
     }
@@ -65,7 +49,33 @@ function FitBounds({ listings, triggerKey }) {
   return null;
 }
 
-export default function MapView({ listings, flyTarget, fitKey }) {
+/**
+ * When the map container goes from display:none to visible (mobile view toggle),
+ * Leaflet's internal size cache is stale. Forcing invalidateSize() redraws tiles.
+ * We also re-invalidate on window resize and orientation change.
+ */
+function InvalidateOnVisible({ visibleKey }) {
+  const map = useMap();
+  useEffect(() => {
+    // Delay slightly so the CSS transition / layout has settled
+    const t = setTimeout(() => map.invalidateSize(), 50);
+    return () => clearTimeout(t);
+  }, [visibleKey, map]);
+
+  useEffect(() => {
+    const onResize = () => map.invalidateSize();
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    };
+  }, [map]);
+
+  return null;
+}
+
+export default function MapView({ listings, fitKey, visibleKey }) {
   const clusterKey = useMemo(
     () => `c-${listings.length}-${listings[0]?.id || 'empty'}`,
     [listings]
@@ -101,20 +111,21 @@ export default function MapView({ listings, flyTarget, fitKey }) {
             key={listing.id}
             position={[listing.lat, listing.lng]}
             icon={priceIcon(listing.rent)}
-            ref={(ref) => {
-              if (ref) markerRegistry.set(listing.id, ref);
-              else markerRegistry.delete(listing.id);
-            }}
           >
             <Popup minWidth={240} maxWidth={260}>
-              <PropertyCard listing={listing} onClick={() => {}} />
+              <PropertyCard
+                listing={listing}
+                onClick={() => {
+                  if (listing.url) window.open(listing.url, '_blank', 'noopener,noreferrer');
+                }}
+              />
             </Popup>
           </Marker>
         ))}
       </MarkerClusterGroup>
 
-      <FlyTo target={flyTarget} />
       <FitBounds listings={listings} triggerKey={fitKey} />
+      <InvalidateOnVisible visibleKey={visibleKey} />
     </MapContainer>
   );
 }
