@@ -29,3 +29,16 @@ export const TENANT_LABEL = {
   ANYONE: 'Anyone',
   COMPANY: 'Company',
 };
+
+/**
+ * Stable photo URL for a listing. Uses picsum.photos with a deterministic seed
+ * derived from the listing id — same listing always shows the same photo.
+ *
+ * We use picsum because it's CDN-backed, needs no API key, handles CORS,
+ * and serves images at any size. Real interior photos would come from the
+ * original marketplace's CDN, but those are hotlink-protected.
+ */
+export function photoFor(id, width = 400, height = 300) {
+  const seed = String(id || 'x').replace(/[^a-zA-Z0-9]/g, '').slice(0, 16) || 'x';
+  return `https://picsum.photos/seed/${seed}/${width}/${height}`;
+}

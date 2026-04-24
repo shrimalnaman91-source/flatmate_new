@@ -125,8 +125,3 @@ Change the `url` prop of `<TileLayer>` in `src/components/MapView.jsx`:
 | CARTO Dark | `https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png` |
 
 All free, keyless. If you switch to a dark basemap, also swap the theme in `src/styles.css` (the `:root` block is where all the colours live).
-# flatmate_4
-# flatmate_4
-# flatmate_5
-# flatmate_5
-# flatmate_new
